@@ -5,12 +5,17 @@ import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 
+const corsOrigin = process.env.FRONTEND_URL || true;
 app.use(cors({
-  origin: true,
+  origin: corsOrigin,
   credentials: true,
 }));
 app.use(express.json());
 app.use(cookieParser());
+
+app.get('/', (req, res) => {
+  res.json({ message: 'API is running' });
+});
 
 app.use('/', authRoutes);
 

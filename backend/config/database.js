@@ -3,8 +3,6 @@ import mysql from 'mysql2/promise';
 const parseDbUrl = (url) => {
   try {
     const u = new URL(url);
-    const auth = u.username && u.password ? `${u.username}:${u.password}` : '';
-    const [user, password] = auth ? Buffer.from(auth, 'utf8').toString().split(':') : ['', ''];
     const port = u.port || 3306;
     const sslMode = u.searchParams.get('ssl-mode') === 'REQUIRED';
     return {
@@ -34,10 +32,27 @@ export async function getPool() {
   return pool;
 }
 
+/** Connect to MySQL and verify; call before using routes. */
+export async function connect() {
+  try {
+    const p = await getPool();
+    const conn = await p.getConnection();
+    try {
+      await conn.ping();
+    } finally {
+      conn.release();
+    }
+    console.log('MySQL connected');
+  } catch (err) {
+    console.error('MySQL connection failed:', err.message);
+    throw new Error('Database connection failed. Check DATABASE_URL and network.');
+  }
+}
+
 export async function query(sql, params = []) {
   const p = await getPool();
   const [rows] = await p.execute(sql, params);
   return rows;
 }
 
-export default { getPool, query };
+export default { getPool, connect, query };

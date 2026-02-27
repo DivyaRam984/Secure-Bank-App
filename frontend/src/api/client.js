@@ -1,23 +1,26 @@
-const API_BASE = import.meta.env.VITE_API_URL || '';
-
-export async function register(payload) {
-  const res = await fetch(`${API_BASE}/api/register`, {
+export async function register(data) {
+  const response = await fetch('http://localhost:3001/register', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
   });
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, data };
+
+  const json = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, data: json };
 }
 
-export async function login(payload) {
-  const res = await fetch(`${API_BASE}/api/login`, {
+export async function login(data) {
+  const response = await fetch('http://localhost:3001/login', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
   });
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, data };
+
+  const json = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, data: json };
 }
+
